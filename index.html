@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>스마트 오사카 교통 패스 · 여행 일정 최적화</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ====== 헤더 / 티켓 헤드 ====== -->
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="ticket-id">OSAKA METRO · ROUTE &amp; PASS</div>
+      <h1 class="masthead__title">스마트 오사카 <em>교통 패스</em> 플래너</h1>
+      <p class="masthead__sub">지하철 경로와 환승을 계산하고, 1회권과 1일권 중 무엇이 이득인지 알려드립니다.</p>
+    </div>
+    <div class="masthead__perf" aria-hidden="true"></div>
+  </header>
+
+  <!-- ====== 탭 내비게이션 ====== -->
+  <nav class="tabs" role="tablist" aria-label="기능 선택">
+    <button class="tab is-active" role="tab" data-tab="route" aria-selected="true">
+      <span class="tab__no">A</span> 경로 · 환승 조회
+    </button>
+    <button class="tab" role="tab" data-tab="fare" aria-selected="false">
+      <span class="tab__no">B</span> 요금 · 패스 추천
+    </button>
+    <button class="tab" role="tab" data-tab="plan" aria-selected="false">
+      <span class="tab__no">C</span> 여행 일정표
+    </button>
+  </nav>
+
+  <main class="stage">
+
+    <!-- ============ 기능 A : 경로 · 환승 조회 ============ -->
+    <section class="panel is-active" id="panel-route" role="tabpanel">
+      <div class="panel__head">
+        <h2>출발역에서 도착역까지</h2>
+        <p>두 역을 고르면 갈아탈 노선과 환승역, 소요 시간을 계산합니다.</p>
+      </div>
+
+      <div class="route-form">
+        <label class="field">
+          <span class="field__label">출발역</span>
+          <input list="station-list" id="from-input" class="field__input" placeholder="예: 우메다" autocomplete="off" />
+        </label>
+        <button id="swap-btn" class="swap-btn" title="출발·도착 바꾸기" aria-label="출발역과 도착역 바꾸기">⇅</button>
+        <label class="field">
+          <span class="field__label">도착역</span>
+          <input list="station-list" id="to-input" class="field__input" placeholder="예: 텐노지" autocomplete="off" />
+        </label>
+        <button id="search-btn" class="primary-btn">경로 찾기</button>
+      </div>
+      <datalist id="station-list"></datalist>
+      <p class="form-msg" id="route-msg" role="status"></p>
+
+      <div id="route-result" class="route-result" hidden></div>
+    </section>
+
+    <!-- ============ 기능 B : 요금 · 패스 추천 ============ -->
+    <section class="panel" id="panel-fare" role="tabpanel">
+      <div class="panel__head">
+        <h2>오늘의 이동 요금</h2>
+        <p>경로 조회에서 담은 이동들을 합산해 패스 구매가 이득인지 비교합니다.</p>
+      </div>
+
+      <div id="trip-list" class="trip-list"></div>
+
+      <div class="fare-controls">
+        <label class="field field--inline">
+          <span class="field__label">비교할 패스 가격 (엔)</span>
+          <input type="number" id="pass-price" class="field__input" value="820" min="0" step="10" />
+        </label>
+        <div class="day-toggle" role="group" aria-label="요일 선택">
+          <button class="chip is-active" data-day="weekday">평일 820엔</button>
+          <button class="chip" data-day="weekend">주말·공휴일 620엔</button>
+        </div>
+        <button id="clear-trips" class="ghost-btn">전체 비우기</button>
+      </div>
+
+      <div id="fare-verdict" class="verdict" hidden></div>
+    </section>
+
+    <!-- ============ 기능 C : 여행 일정표 (+ D 팝업) ============ -->
+    <section class="panel" id="panel-plan" role="tabpanel">
+      <div class="panel__head">
+        <h2>일자별 타임라인</h2>
+        <p>장소와 시간을 추가하면 자동으로 시간순 정렬됩니다. ⓘ를 누르면 장소 이야기를 볼 수 있어요.</p>
+      </div>
+
+      <div class="day-tabs" id="day-tabs"></div>
+
+      <div class="plan-form">
+        <label class="field">
+          <span class="field__label">장소 이름</span>
+          <input id="place-input" class="field__input" placeholder="예: 오사카성" autocomplete="off" />
+        </label>
+        <label class="field field--time">
+          <span class="field__label">방문 시간</span>
+          <input id="time-input" class="field__input" type="time" value="10:00" />
+        </label>
+        <button id="add-place" class="primary-btn">일정 추가</button>
+        <button id="add-day" class="ghost-btn">+ 일차 추가</button>
+      </div>
+
+      <div id="timeline" class="timeline"></div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>학습용 데모 · 노선/요금은 단순화된 근삿값입니다</span>
+  </footer>
+
+  <!-- ====== 기능 D : 장소 정보 팝업 ====== -->
+  <div class="modal" id="info-modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal__tag">PLACE STORY</div>
+      <h3 id="modal-title" class="modal__title"></h3>
+      <p id="modal-body" class="modal__body"></p>
+      <button class="modal__close" data-close>닫기</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
